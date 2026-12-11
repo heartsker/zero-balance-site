@@ -14,7 +14,7 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 const t = getDict(lang);
 const path = `/${lang}/privacy/`;
-const updated = lang === 'ru' ? '2026-05-25' : '2026-05-14';
+const updated = '2026-12-11';
 
 // Yandex Metrika ships only on the Russian mirror, so its disclosures appear only
 // there. The site host is shown per build (zerobalanceapp.ru vs zerobalance.pro).
@@ -37,12 +37,16 @@ const copy = lang === 'ru'
           html: `<ul><li>Apple собирает то, что обычно собирает при покупках в App Store: подтверждение покупки, статус подписок, диагностику. Это происходит на уровне Apple, не у нас.</li><li>Apple предоставляет нам обезличенную статистику (загрузки, версии iOS, регионы) через App Store Connect.</li>${metrika ? '<li>На сайте (не в приложении), если вы дали согласие, Яндекс Метрика собирает обезличенную статистику посещений. Подробнее в разделе «Аналитика сайта».</li>' : ''}</ul>`,
         },
         {
-          h: 'Что не собирается',
+          h: 'Что не собирается в приложении',
           html: `<ul><li>Имя, email, телефон.</li><li>Точный или приблизительный геолокационный сигнал.</li><li>Данные карты, баланса, банка.</li><li>Контакты, фото, история приложений.</li><li>Идентификаторы для трекинга между приложениями (Apple App Tracking Transparency в приложении не используется).</li></ul>`,
         },
         {
           h: 'Где хранятся ваши покупки',
           html: `<p>Покупки и инвентарь синхронизируются через CloudKit в ваш собственный приватный iCloud-контейнер. Это значит: данные доступны только вам, шифруются и хранятся у Apple, не у нас. Если вы выходите из iCloud, локальные данные остаются на устройстве; если удаляете приложение - удаляется и локальная копия. Контейнер iCloud Apple удаляет по своим политикам.</p>`,
+        },
+        {
+          h: 'Уведомление о возвращении приложения',
+          html: `<p>Если вы оставили email в форме на сайте, мы сохраняем его вместе с датой записи и языком формы в закрытой таблице Google Sheets. Мы используем адрес, чтобы один раз сообщить вам о возвращении Zero Balance, и удаляем его после отправки уведомления. Чтобы удалить адрес раньше, напишите на <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>`,
         },
         {
           h: 'Сторонние сервисы',
@@ -71,19 +75,23 @@ const copy = lang === 'ru'
       sections: [
         {
           h: 'TL;DR',
-          html: `<p>Zero Balance does not collect personal data. There are no accounts, no ads, no analytics that identify you. Your inventory and purchase history live in your own private iCloud container, tied to your Apple ID.</p>`,
+          html: `<p>The Zero Balance app does not collect personal data. There are no accounts, no ads, no analytics that identify you. Your inventory and purchase history live in your own private iCloud container, tied to your Apple ID.</p>`,
         },
         {
           h: 'What is collected',
           html: `<ul><li>Apple collects what it normally collects during App Store purchases: purchase receipts, subscription status, diagnostics. That happens at Apple\'s level, not ours.</li><li>Apple provides us with anonymized aggregate stats (downloads, iOS versions, regions) via App Store Connect.</li></ul>`,
         },
         {
-          h: 'What is not collected',
+          h: 'What the app does not collect',
           html: `<ul><li>Name, email, phone number.</li><li>Precise or approximate location signal.</li><li>Card, balance, or bank data.</li><li>Contacts, photos, app history.</li><li>Cross-app tracking identifiers (Apple App Tracking Transparency is not used because we do not track).</li></ul>`,
         },
         {
           h: 'Where your purchases live',
           html: `<p>Purchases and inventory sync via CloudKit into your own private iCloud container. That means: the data is accessible only to you, encrypted, and stored by Apple - not by us. If you sign out of iCloud, local data stays on the device; if you delete the app, the local copy is removed. Apple deletes the iCloud container per its own policies.</p>`,
+        },
+        {
+          h: 'App availability notification',
+          html: `<p>If you leave your email in the website form, we store it with the signup date and the form language in a private Google Sheet. We use it to tell you once when Zero Balance is back and delete it after sending the notification. To remove your email sooner, contact <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>`,
         },
         {
           h: 'Third-party services',

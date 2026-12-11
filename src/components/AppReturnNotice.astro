@@ -1,0 +1,299 @@
+---
+import { getDict, localizedPath, type Locale } from '../i18n';
+import { appReturnCopy } from '../i18n/appReturn';
+import { APP_RETURN_DIALOG_ID, APP_RETURN_PATH } from '../lib/appReturn';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = appReturnCopy[lang];
+const close = getDict(lang).nav.close;
+---
+
+<div class="notice-wrap">
+  <button
+    class="notice-banner"
+    type="button"
+    data-app-return-open
+    data-app-return-banner
+    aria-haspopup="dialog"
+    aria-controls={APP_RETURN_DIALOG_ID}
+  >
+    <span class="notice-icon" aria-hidden="true">!</span>
+    <span class="banner-title">{copy.title}</span>
+    <span class="banner-action">{copy.notify}</span>
+  </button>
+
+  <dialog
+    class="notice-dialog"
+    id={APP_RETURN_DIALOG_ID}
+    data-app-return-dialog
+    aria-labelledby="app-return-title"
+    aria-describedby="app-return-detail"
+  >
+    <div class="notice-content">
+      <button class="notice-close" type="button" aria-label={close} data-app-return-close autofocus>
+        <span aria-hidden="true">×</span>
+      </button>
+      <span class="notice-icon notice-icon--modal" aria-hidden="true">!</span>
+      <h2 id="app-return-title">{copy.title}</h2>
+      <p class="notice-detail" id="app-return-detail">{copy.detail}</p>
+
+      <form
+        class="notice-form ym-disable-submit"
+        action={APP_RETURN_PATH}
+        method="post"
+        data-astro-reload
+        data-app-return-form
+        data-lang={lang}
+        data-saving={copy.saving}
+        data-saved={copy.saved}
+        data-error={copy.error}
+      >
+        <p id="app-return-invitation">{copy.invitation}</p>
+        <div class="field-row">
+          <label class="sr-only" for="app-return-email">{copy.email}</label>
+          <input
+            id="app-return-email"
+            name="email"
+            type="email"
+            placeholder={copy.email}
+            dir="ltr"
+            autocomplete="email"
+            maxlength="254"
+            pattern="[^@]+@[^@]+[.][^@]+"
+            required
+            class="ym-disable-keys"
+            aria-describedby="app-return-invitation"
+          />
+          <button class="notice-submit" type="submit" disabled>{copy.notify}</button>
+        </div>
+        <p class="notice-status" role="status"></p>
+        <a class="privacy-link" href={localizedPath(lang, 'privacy')}>{copy.privacy}</a>
+      </form>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  import '../scripts/appReturnForm';
+</script>
+
+<style>
+  :global(html:has(#app-return-notification[open])) {
+    overflow: hidden;
+  }
+
+  :global(html:has(#app-return-notification[open]) body) {
+    overflow-x: clip;
+  }
+
+  .notice-wrap {
+    --notice-alert: #b91c1c;
+    width: calc(100% - 2.5rem);
+    max-width: 68rem;
+    margin: 0.75rem auto 1rem;
+  }
+
+  .notice-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--notice-alert) 45%, var(--border));
+    border-radius: 0.8rem;
+    background: color-mix(in srgb, var(--notice-alert) 9%, var(--bg));
+    text-align: start;
+  }
+
+  .notice-wrap:has(.notice-dialog[open]) .notice-banner {
+    opacity: 0;
+  }
+
+  .banner-title {
+    flex: 1;
+    color: var(--fg);
+    font-size: 0.9rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .banner-action {
+    color: var(--fg);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: end;
+    text-decoration: underline;
+    text-underline-offset: 0.19em;
+  }
+
+  .notice-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--notice-alert);
+    color: #fff;
+    font-weight: 750;
+    line-height: 1;
+  }
+
+  .notice-icon--modal {
+    width: 2.65rem;
+    height: 2.65rem;
+    margin-block-end: 0.9rem;
+    font-size: 1.55rem;
+  }
+
+  .notice-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(32rem, calc(100% - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--border);
+    border-radius: 1.15rem;
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: var(--shadow-2);
+  }
+
+  .notice-dialog::backdrop {
+    background: rgba(15, 11, 20, 0.65);
+  }
+
+  .notice-content {
+    position: relative;
+    padding: clamp(1.25rem, 5vw, 2rem);
+  }
+
+  .notice-close {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    color: var(--fg);
+    background: var(--surface);
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+
+  h2 {
+    font-size: clamp(1.48rem, 5vw, 2rem);
+    font-weight: 700;
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .notice-detail {
+    margin-top: 0.55rem;
+    color: var(--muted);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .notice-form {
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .field-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding-inline: 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--muted) 32%, var(--border));
+    border-radius: 0.7rem;
+    color: var(--fg);
+    background: var(--bg);
+    font-size: 1rem;
+  }
+
+  input::placeholder {
+    color: var(--muted);
+  }
+
+  .notice-submit {
+    min-height: 2.75rem;
+    padding: 0.6rem 0.95rem;
+    border-radius: 0.7rem;
+    background: var(--brand-strong);
+    color: #fff;
+    font-weight: 650;
+  }
+
+  .notice-submit:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--brand-strong) 85%, var(--fg));
+  }
+
+  .notice-close:hover {
+    background: var(--brand-soft);
+  }
+
+  .notice-submit:disabled {
+    opacity: 0.65;
+  }
+
+  .notice-wrap :is(button, input, a):focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+  }
+
+  .notice-status:not(:empty) {
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+
+  .privacy-link {
+    display: inline-block;
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  @media (max-width: 31rem) {
+    .field-row {
+      flex-direction: column;
+    }
+
+    .notice-banner {
+      display: grid;
+      grid-template-columns: 1.5rem minmax(0, 1fr);
+      gap: 0.25rem 0.7rem;
+    }
+
+    .notice-banner .notice-icon {
+      grid-row: span 2;
+      align-self: start;
+    }
+
+    .banner-action {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+</style>

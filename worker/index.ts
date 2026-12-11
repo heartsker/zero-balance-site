@@ -19,10 +19,13 @@ import {
   type Representation,
 } from '../serverless/yandex-agent-router/function/agent-http.cjs';
 
+import { APP_RETURN_PATH, handleAppReturn } from '../serverless/yandex-agent-router/function/app-return.cjs';
+
 export { markdownPathFor, negotiateRepresentation };
 export type { Representation };
 
 interface Env {
+  APP_RETURN_SHEETS_CONFIG?: string;
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 
@@ -157,7 +160,17 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
-    // Only the bare root is dynamic; everything else is a static asset.
+    if (url.pathname === APP_RETURN_PATH) {
+      return handleAppReturn({
+        method: request.method,
+        contentType: request.headers.get('Content-Type'),
+        contentLength: request.headers.get('Content-Length'),
+        readBody: () => request.text(),
+        rawConfig: env.APP_RETURN_SHEETS_CONFIG,
+      });
+    }
+
+    // Redirect the bare root to the visitor’s locale.
     if (url.pathname === '/') {
       const headers = request.headers;
       const cfCountry = (request as { cf?: { country?: string } }).cf?.country

@@ -9,6 +9,7 @@ import JsonLd from '../components/JsonLd.astro';
 import ConsentAnalytics from '../components/ConsentAnalytics.astro';
 import type { Locale } from '../i18n';
 import { organizationSchema, websiteSchema } from '../lib/schema';
+import { APP_RETURN_ACTIVE } from '../lib/appReturn';
 import { APP_ID, ACCENT, DOMAIN, RTL_LOCALES, IS_RU_SITE } from '../lib/siteConfig';
 
 interface Props {
@@ -54,7 +55,7 @@ const {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content={ACCENT} />
-    <meta name="apple-itunes-app" content={`app-id=${APP_ID}, app-argument=${DOMAIN}${path}`} />
+    {!APP_RETURN_ACTIVE && <meta name="apple-itunes-app" content={`app-id=${APP_ID}, app-argument=${DOMAIN}${path}`} />}
     <SEO {title} {description} {lang} {path} {image} {noindex} {keywords} {ogType} {publishedTime} {modifiedTime} {locales} />
     <JsonLd data={organizationSchema()} />
     <JsonLd data={websiteSchema({ lang })} />

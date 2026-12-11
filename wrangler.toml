@@ -19,6 +19,9 @@ not_found_handling = "404-page"
 # non-HTML assets through unchanged after the binding lookup.
 run_worker_first = ["/*"]
 
+[secrets]
+required = ["APP_RETURN_SHEETS_CONFIG"]
+
 # Keep Workers Logs on (matches the project's prior remote setting).
 [observability]
 enabled = true

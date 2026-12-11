@@ -5,6 +5,8 @@ import Footer from '../components/Footer.astro';
 import StickyMobileCta from '../components/StickyMobileCta.astro';
 import QrFloater from '../components/QrFloater.astro';
 import type { Locale } from '../i18n';
+import AppReturnNotice from '../components/AppReturnNotice.astro';
+import { APP_RETURN_ACTIVE } from '../lib/appReturn';
 
 interface Props {
   title: string;
@@ -53,9 +55,10 @@ const {
 >
   <Header {lang} {path} {locales} />
   <main id="main">
+    {APP_RETURN_ACTIVE && <AppReturnNotice {lang} />}
     <slot />
   </main>
   <Footer {lang} {path} {locales} />
-  <StickyMobileCta {lang} />
-  <QrFloater {lang} />
+  {!APP_RETURN_ACTIVE && <StickyMobileCta {lang} />}
+  {!APP_RETURN_ACTIVE && <QrFloater {lang} />}
 </BaseLayout>

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { getYandexSignupSecret } from './app-return-deploy.mjs';
 
 const ROOT = process.cwd();
 const YC = process.env.YANDEX_YC || 'yc';
@@ -84,22 +85,23 @@ function ensureFunctionBinding(functionId, role, serviceAccountId) {
   ]);
 }
 
-function sourceDescription() {
+function sourceDescription(appReturnSecret) {
   const hash = createHash('sha256');
-  for (const file of ['agent-http.cjs', 'index.js', 'package.json']) {
+  for (const file of ['agent-http.cjs', 'app-return.cjs', 'index.js', 'package.json']) {
     hash.update(file);
     hash.update(readFileSync(join(FUNCTION_DIR, file)));
   }
+  if (appReturnSecret) hash.update(appReturnSecret);
   return `source-${hash.digest('hex').slice(0, 16)}`;
 }
 
 function ensureFunctionVersion(functionId, serviceAccountId, bucket) {
-  const description = sourceDescription();
+  const description = sourceDescription(appReturnSecret);
   const versions = json([
     'serverless', 'function', 'version', 'list',
     '--function-id', functionId,
   ]) || [];
-  if (versions.some((version) => version.description === description)) {
+  if (versions[0]?.description === description) {
     console.log(`function: source already deployed as ${description}`);
     return;
   }
@@ -109,7 +111,8 @@ function ensureFunctionVersion(functionId, serviceAccountId, bucket) {
     '--runtime', 'nodejs22',
     '--entrypoint', 'index.handler',
     '--memory', '128MB',
-    '--execution-timeout', '5s',
+    '--execution-timeout', appReturnSecret ? '12s' : '5s',
+    ...(appReturnSecret ? ['--secret', appReturnSecret] : []),
     '--concurrency', '8',
     '--service-account-id', serviceAccountId,
     '--mount', `type=object-storage,mount-point=site,bucket=${bucket},mode=ro`,
@@ -193,6 +196,7 @@ function preflight(gatewayOrigin) {
 }
 
 loadEnv();
+const appReturnSecret = getYandexSignupSecret();
 const bucket = process.env.YANDEX_BUCKET;
 if (!bucket) throw new Error('Set YANDEX_BUCKET in .env or the environment.');
 const folderId = process.env.YANDEX_FOLDER_ID || capture(['config', 'get', 'folder-id']);

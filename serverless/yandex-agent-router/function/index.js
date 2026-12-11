@@ -3,6 +3,7 @@
 const { readFile, stat } = require('node:fs/promises');
 const { extname, resolve, sep } = require('node:path');
 const { markdownPathFor, negotiateRepresentation } = require('./agent-http.cjs');
+const { APP_RETURN_PATH, handleAppReturn } = require('./app-return.cjs');
 
 const DEFAULT_SITE_ROOT = '/function/storage/site';
 const CONTENT_SIGNAL = 'search=yes, ai-input=yes, ai-train=yes, use=full';
@@ -167,9 +168,23 @@ async function missingResponse(siteRoot, method, accept) {
 
 function createHandler(options = {}) {
   const siteRoot = options.siteRoot || process.env.SITE_ROOT || DEFAULT_SITE_ROOT;
+  const rawConfig = options.appReturnConfig ?? process.env.APP_RETURN_SHEETS_CONFIG;
 
   return async function handler(event = {}) {
     const method = String(event.httpMethod || event.requestContext?.http?.method || 'GET').toUpperCase();
+    if (event.path === APP_RETURN_PATH || event.url?.split('?')[0] === APP_RETURN_PATH) {
+      const response = await handleAppReturn({
+        method,
+        contentType: headerValue(event.headers, 'content-type'),
+        contentLength: headerValue(event.headers, 'content-length'),
+        readBody: async () => event.isBase64Encoded
+          ? Buffer.from(event.body ?? '', 'base64').toString('utf8')
+          : event.body ?? '',
+        rawConfig,
+      });
+      return plainResponse(response.status, await response.text(), Object.fromEntries(response.headers), method);
+    }
+
     if (method !== 'GET' && method !== 'HEAD') {
       return plainResponse(405, 'Method not allowed.\n', {
         Allow: 'GET, HEAD',

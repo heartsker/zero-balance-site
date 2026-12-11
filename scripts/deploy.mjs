@@ -14,6 +14,7 @@
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { getYandexSignupSecret } from './app-return-deploy.mjs';
 const ROOT = process.cwd();
 
 // Optional .env (gitignored) for Yandex S3 credentials + bucket. Never commit it.
@@ -54,6 +55,7 @@ function deployCloudflare() {
 }
 
 function deployYandex() {
+  getYandexSignupSecret();
   const bucket = process.env.YANDEX_BUCKET;
   if (!bucket) {
     throw new Error('Set YANDEX_BUCKET (e.g. zerobalanceapp.ru) in .env or the environment.');

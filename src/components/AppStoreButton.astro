@@ -1,5 +1,8 @@
 ---
 import { APP_STORE_URL } from '../lib/siteConfig';
+import { getLangFromUrl } from '../i18n';
+import { appReturnCopy } from '../i18n/appReturn';
+import { APP_RETURN_ACTIVE, APP_RETURN_DIALOG_ID } from '../lib/appReturn';
 
 interface Props {
   label: string;
@@ -11,6 +14,7 @@ interface Props {
 
 const { label, variant = 'primary', size = 'md', class: className = '', ct } = Astro.props;
 
+const lang = getLangFromUrl(Astro.url);
 const href = ct ? APP_STORE_URL.replace(/ct=[^&]+/, `ct=${ct}`) : APP_STORE_URL;
 
 const classes = [
@@ -21,6 +25,11 @@ const classes = [
 ].filter(Boolean).join(' ');
 ---
 
+{APP_RETURN_ACTIVE ? (
+  <button type="button" class={classes} data-app-return-open aria-haspopup="dialog" aria-controls={APP_RETURN_DIALOG_ID}>
+    {appReturnCopy[lang].notify}
+  </button>
+) : (
 <a href={href} class={classes} target="_blank" rel="noopener noreferrer">
   <svg
     aria-hidden="true"
@@ -33,3 +42,4 @@ const classes = [
   </svg>
   <span>{label}</span>
 </a>
+)}
