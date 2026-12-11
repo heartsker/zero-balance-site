@@ -1,5 +1,5 @@
 ---
-import { getDict, localizedPath, type Locale } from '../i18n';
+import { getDict, type Locale } from '../i18n';
 import { appReturnCopy } from '../i18n/appReturn';
 import { APP_RETURN_DIALOG_ID, APP_RETURN_PATH } from '../lib/appReturn';
 
@@ -35,11 +35,13 @@ const close = getDict(lang).nav.close;
   >
     <div class="notice-content">
       <button class="notice-close" type="button" aria-label={close} data-app-return-close autofocus>
-        <span aria-hidden="true">×</span>
+        <span class="close-icon" aria-hidden="true"></span>
       </button>
-      <span class="notice-icon notice-icon--modal" aria-hidden="true">!</span>
-      <h2 id="app-return-title">{copy.title}</h2>
-      <p class="notice-detail" id="app-return-detail">{copy.detail}</p>
+      <div class="notice-intro">
+        <span class="notice-icon notice-icon--modal" aria-hidden="true">!</span>
+        <h2 id="app-return-title">{copy.title}</h2>
+        <p class="notice-detail" id="app-return-detail">{copy.detail}</p>
+      </div>
 
       <form
         class="notice-form ym-disable-submit"
@@ -71,7 +73,6 @@ const close = getDict(lang).nav.close;
           <button class="notice-submit" type="submit" disabled>{copy.notify}</button>
         </div>
         <p class="notice-status" role="status"></p>
-        <a class="privacy-link" href={localizedPath(lang, 'privacy')}>{copy.privacy}</a>
       </form>
     </div>
   </dialog>
@@ -144,16 +145,17 @@ const close = getDict(lang).nav.close;
   }
 
   .notice-icon--modal {
-    width: 2.65rem;
-    height: 2.65rem;
-    margin-block-end: 0.9rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-block-end: 0.3rem;
     font-size: 1.55rem;
+    box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--notice-alert) 12%, transparent);
   }
 
   .notice-dialog {
     position: fixed;
     inset: 0;
-    width: min(32rem, calc(100% - 2rem));
+    width: min(30rem, calc(100% - 2rem));
     max-width: none;
     max-height: calc(100dvh - 2rem);
     margin: auto;
@@ -172,7 +174,7 @@ const close = getDict(lang).nav.close;
 
   .notice-content {
     position: relative;
-    padding: clamp(1.25rem, 5vw, 2rem);
+    padding: clamp(1.35rem, 5vw, 2rem);
   }
 
   .notice-close {
@@ -186,12 +188,41 @@ const close = getDict(lang).nav.close;
     border-radius: 50%;
     color: var(--fg);
     background: var(--surface);
-    font-size: 1.6rem;
-    line-height: 1;
+  }
+
+  .close-icon {
+    position: relative;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .close-icon::before,
+  .close-icon::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 2px;
+    margin: auto;
+    border-radius: 2px;
+    background: currentColor;
+    content: "";
+    transform: rotate(45deg);
+  }
+
+  .close-icon::after {
+    transform: rotate(-45deg);
+  }
+
+  .notice-intro {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    text-align: center;
   }
 
   h2 {
-    font-size: clamp(1.48rem, 5vw, 2rem);
+    max-inline-size: 24rem;
+    font-size: clamp(1.42rem, 4.5vw, 1.85rem);
     font-weight: 700;
     line-height: 1.16;
     letter-spacing: -0.02em;
@@ -199,30 +230,31 @@ const close = getDict(lang).nav.close;
   }
 
   .notice-detail {
-    margin-top: 0.55rem;
+    max-inline-size: 22rem;
     color: var(--muted);
     line-height: 1.5;
-    text-wrap: pretty;
+    text-wrap: balance;
   }
 
   .notice-form {
-    margin-top: 1.2rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border);
+    max-inline-size: 22rem;
+    margin: 1.3rem auto 0;
     font-size: 0.9rem;
     line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
   }
 
   .field-row {
-    display: flex;
+    display: grid;
     gap: 0.5rem;
-    margin-top: 0.6rem;
+    margin-top: 0.75rem;
   }
 
   input {
-    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
-    min-height: 2.75rem;
+    min-height: 2.85rem;
     padding-inline: 0.85rem;
     border: 1px solid color-mix(in srgb, var(--muted) 32%, var(--border));
     border-radius: 0.7rem;
@@ -235,8 +267,12 @@ const close = getDict(lang).nav.close;
     color: var(--muted);
   }
 
+  input:placeholder-shown:lang(ar) {
+    text-align: right;
+  }
+
   .notice-submit {
-    min-height: 2.75rem;
+    min-height: 2.85rem;
     padding: 0.6rem 0.95rem;
     border-radius: 0.7rem;
     background: var(--brand-strong);
@@ -256,7 +292,7 @@ const close = getDict(lang).nav.close;
     opacity: 0.65;
   }
 
-  .notice-wrap :is(button, input, a):focus-visible {
+  .notice-wrap :is(button, input):focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: 3px;
   }
@@ -266,20 +302,7 @@ const close = getDict(lang).nav.close;
     font-weight: 600;
   }
 
-  .privacy-link {
-    display: inline-block;
-    margin-top: 0.5rem;
-    color: var(--muted);
-    font-size: 0.8rem;
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
-  }
-
   @media (max-width: 31rem) {
-    .field-row {
-      flex-direction: column;
-    }
-
     .notice-banner {
       display: grid;
       grid-template-columns: 1.5rem minmax(0, 1fr);

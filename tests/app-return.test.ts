@@ -143,6 +143,8 @@ describe('Built app return pages', () => {
       expect($('[data-app-return-banner] .banner-title').text()).toBe(appReturnCopy[lang].title);
       expect($(`dialog#${APP_RETURN_DIALOG_ID} h2`).text()).toBe(appReturnCopy[lang].title);
       expect($(`dialog#${APP_RETURN_DIALOG_ID}`).attr('open')).toBeUndefined();
+      expect($(`dialog#${APP_RETURN_DIALOG_ID} a[href$="/privacy/"]`).length).toBe(0);
+      expect($('footer a[href$="/privacy/"]').length).toBeGreaterThan(0);
       expect($('[data-app-return-form]').attr('action')).toBe(APP_RETURN_PATH);
       expect($('[data-app-return-form]').attr('data-astro-reload')).toBeDefined();
       const email = $('[data-app-return-form] input[type="email"]');
@@ -160,7 +162,8 @@ describe('Built app return pages', () => {
     const article = load(await readFile('dist-test-ru/blog/app-store-russia-usa/index.html', 'utf8'));
     for (const $ of [home, article]) {
       expect($(`dialog#${APP_RETURN_DIALOG_ID} form`).attr('data-lang')).toBe('ru');
-      expect($(`dialog#${APP_RETURN_DIALOG_ID} .privacy-link`).attr('href')).toBe('/privacy/');
+      expect($(`dialog#${APP_RETURN_DIALOG_ID} a[href="/privacy/"]`).length).toBe(0);
+      expect($('footer a[href="/privacy/"]').length).toBeGreaterThan(0);
       expect($('[data-app-return-banner]').attr('aria-controls')).toBe(APP_RETURN_DIALOG_ID);
     }
   });
